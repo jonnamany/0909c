@@ -99,7 +99,10 @@ h1 { font: 700 30px/1.1 var(--font-display); letter-spacing: .01em; margin: 0; t
 .icon-btn:hover { background: var(--surface); border-color: var(--line); color: var(--fg); }
 .icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
 
-.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.attendee-item { display: grid; gap: 4px; min-width: 0; }
+.no-car-check { display: flex; align-items: center; gap: 5px; padding: 0 4px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+.no-car-check input { width: 15px; height: 15px; accent-color: var(--accent); flex: none; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 8px; cursor: pointer; text-align: left;
   display: flex; align-items: center; gap: 7px; min-height: 40px; min-width: 0; font-weight: 500; }
 .chip .nm { min-width: 0; overflow-wrap: anywhere; }
@@ -349,7 +352,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   var edit = false, lastDel = null, pendingRender = false, wait = null;
   var mode = "loading";            /* loading | local | shared | setup */
   var db = null, connected = false, chipEls = {};
-  var last = { struct: "", attend: "", result: "" };
+  var last = { struct: "", attend: "", noCar: "", result: "" };
   var localLegacy = null;
 
   function defaultGrades() {
@@ -371,7 +374,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
         if (k % 3 !== 0) attend[id] = 1;
       });
     });
-    return { teams: 4, showGrade: true, example: true, grades: grades, members: members, attend: attend, carNumbers: {}, result: null };
+    return { teams: 4, showGrade: true, example: true, grades: grades, members: members, attend: attend, carNumbers: {}, noCar: {}, result: null };
   }
   var state = example();
 
@@ -379,12 +382,15 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   function sanitize(d) {
     if (!d || typeof d !== "object") return example();
     var out = { teams: Math.min(12, Math.max(2, parseInt(d.teams, 10) || 4)), showGrade: d.showGrade !== false,
-      example: !!d.example, grades: [], members: [], attend: {}, carNumbers: {}, result: null };
+      example: !!d.example, grades: [], members: [], attend: {}, carNumbers: {}, noCar: {}, result: null };
     if (d.carNumbers && typeof d.carNumbers === "object" && !Array.isArray(d.carNumbers)) {
       Object.keys(d.carNumbers).forEach(function (k) {
         var n = String(d.carNumbers[k] || "").replace(/\\D/g, "").slice(0, 4);
         if (n) out.carNumbers[k] = n;
       });
+    }
+    if (d.noCar && typeof d.noCar === "object" && !Array.isArray(d.noCar)) {
+      Object.keys(d.noCar).forEach(function (id) { if (d.noCar[id]) out.noCar[id] = 1; });
     }
     if (Array.isArray(d.grades) && Array.isArray(d.members)) {
       out.grades = d.grades.slice(0, 12).map(function (g) { return { id: String(g.id), label: String(g.label || "") }; });
@@ -507,6 +513,13 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     var u = {}; ids.forEach(function (id) { u["attend/" + id] = on ? 1 : null; });
     wr(root().update(u));
   }
+  function pNoCar(id, on) {
+    state.noCar = state.noCar || {};
+    if (on) state.noCar[id] = 1; else delete state.noCar[id];
+    if (mode !== "shared") { saveLocal(); return; }
+    var u = {}; u["noCar/" + id] = on ? 1 : null;
+    wr(root().update(u));
+  }
   function pSettings() {
     if (mode !== "shared") { saveLocal(); return; }
     wr(root().update({ "settings/teams": state.teams, "settings/showGrade": state.showGrade }));
@@ -538,11 +551,12 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   }
   function seed(st) {
     var tree = { settings: { teams: st.teams, showGrade: st.showGrade }, grades: {}, members: {}, attend: {},
-      carNumbers: Object.assign({}, state.carNumbers || {}, st.carNumbers || {}) };
+      carNumbers: Object.assign({}, state.carNumbers || {}, st.carNumbers || {}), noCar: Object.assign({}, state.noCar || {}, st.noCar || {}) };
     st.grades.forEach(function (g, i) { tree.grades[g.id] = { label: g.label, o: i }; });
     st.members.forEach(function (m, i) {
       tree.members[m.id] = { name: m.name, g: m.g, o: i };
       if (st.attend[m.id]) tree.attend[m.id] = 1;
+      if (tree.noCar[m.id]) tree.noCar[m.id] = 1;
     });
     $("gateBtns").textContent = ""; $("gateText").textContent = "명단을 만드는 중입니다.";
     wr(root().set(tree));
@@ -569,12 +583,13 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     }).filter(function (m) { return m.name; }).sort(function (a, b) { return a.o - b.o; });
     var have = {}; members.forEach(function (m) { have[m.id] = 1; });
     var attend = {}; Object.keys(v.attend || {}).forEach(function (id) { if (v.attend[id] && have[id]) attend[id] = 1; });
+    var noCar = {}; Object.keys(v.noCar || {}).forEach(function (id) { if (v.noCar[id] && have[id]) noCar[id] = 1; });
     var result = null;
     if (v.result && v.result.json) {
       try { var tm = JSON.parse(v.result.json); if (Array.isArray(tm)) result = { teams: tm, at: v.result.at }; } catch (e) {}
     }
     return { teams: Math.min(12, Math.max(2, parseInt(s.teams, 10) || 4)), showGrade: s.showGrade !== false,
-      example: false, grades: grades, members: members, attend: attend, carNumbers: carNumbers, result: result };
+      example: false, grades: grades, members: members, attend: attend, carNumbers: carNumbers, noCar: noCar, result: result };
   }
 
   function rosterBusy() {
@@ -586,7 +601,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     clearTimeout(wait);
     var v = snap.val();
     if (!v || (!v.grades && !v.members)) {
-      last = { struct: "", attend: "", result: "" };
+      last = { struct: "", attend: "", noCar: "", result: "" };
       if (mode !== "setup") setMode("setup"); else renderGate();
       return;
     }
@@ -594,15 +609,17 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     var key = {
       struct: JSON.stringify([next.grades, next.members, next.teams, next.showGrade, next.carNumbers]),
       attend: JSON.stringify(next.attend),
+      noCar: JSON.stringify(next.noCar),
       result: JSON.stringify(next.result)
     };
     var first = mode !== "shared";
     state = next;
     if (first) { last = key; setMode("shared"); renderAll(); return; }
-    var sc = key.struct !== last.struct, ac = key.attend !== last.attend, rc = key.result !== last.result;
+    var sc = key.struct !== last.struct, ac = key.attend !== last.attend, nc = key.noCar !== last.noCar, rc = key.result !== last.result;
     last = key;
     if (sc) { if (rosterBusy()) { pendingRender = true; updateCounts(); } else renderAll(); return; }
     if (ac) { syncChips(); updateCounts(); }
+    if (nc) renderRoster();
     if (rc) renderResult();
   }
 
@@ -708,7 +725,12 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
         tg.setAttribute("aria-label", gradeLabel(g, gi) + " 전체 참석 또는 해제");
         tg.addEventListener("click", function () {
           var every = list.every(function (m) { return state.attend[m.id]; });
-          list.forEach(function (m) { if (every) delete state.attend[m.id]; else state.attend[m.id] = 1; });
+          list.forEach(function (m) {
+            if (every) {
+              delete state.attend[m.id];
+              if (state.noCar && state.noCar[m.id]) pNoCar(m.id, false);
+            } else state.attend[m.id] = 1;
+          });
           pAttend(list.map(function (m) { return m.id; }), !every);
           syncChips(); updateCounts();
         });
@@ -771,16 +793,33 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
       } else {
         var chips = el("div", "chips");
         list.forEach(function (m) {
+          var item = el("div", "attendee-item");
           var c = el("button", "chip"); c.type = "button";
           var bx = el("span", "box", "✓"); var nm = el("span", "nm", m.name);
           c.appendChild(bx); c.appendChild(nm);
           chipEls[m.id] = { c: c, bx: bx }; paintChip(m.id);
           c.addEventListener("click", function () {
             var on = !state.attend[m.id];
-            if (on) state.attend[m.id] = 1; else delete state.attend[m.id];
+            if (on) state.attend[m.id] = 1;
+            else {
+              delete state.attend[m.id];
+              if (state.noCar && state.noCar[m.id]) pNoCar(m.id, false);
+            }
             paintChip(m.id); updateCounts(); pAttend([m.id], on);
           });
-          chips.appendChild(c);
+          var noCarLabel = el("label", "no-car-check");
+          var noCarInput = document.createElement("input");
+          noCarInput.type = "checkbox";
+          noCarInput.checked = !!(state.noCar && state.noCar[m.id]);
+          noCarInput.setAttribute("aria-label", m.name + " 차량 미이용");
+          noCarInput.addEventListener("change", function () {
+            pNoCar(m.id, noCarInput.checked);
+          });
+          noCarLabel.appendChild(noCarInput);
+          noCarLabel.appendChild(document.createTextNode("차량 안 가져옴"));
+          item.appendChild(c);
+          item.appendChild(noCarLabel);
+          chips.appendChild(item);
         });
         grp.appendChild(chips);
       }
@@ -897,7 +936,9 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   });
   $("selNone").addEventListener("click", function () {
     var ids = state.members.map(function (m) { return m.id; });
-    state.attend = {}; pAttend(ids, false); syncChips(); updateCounts();
+    state.attend = {};
+    Object.keys(state.noCar || {}).forEach(function (id) { pNoCar(id, false); });
+    pAttend(ids, false); syncChips(); updateCounts();
   });
   $("editBtn").addEventListener("click", function () { edit = !edit; rosterMsg(""); renderRoster(); });
 
@@ -969,10 +1010,17 @@ if (!list.length) {
 var validRows = [];
 var noCarNames = [];
 var unenteredNames = [];
+var notUsingCarNames = [];
 
 list.forEach(function (m) {
+  // '차량 안 가져옴' 체크된 참석자는 차량번호 취합에서 제외하고 별도 집계
+  if (state.noCar && state.noCar[m.id]) {
+    notUsingCarNames.push(m.name);
+    return;
+  }
+
   var carNum = (state.carNumbers[carKey(m.name)] || "").trim();
-  
+
   if (carNum.replace(/\s+/g, "") === "차량없음") {
     noCarNames.push(m.name);
   } else if (!carNum || carNum === "미입력") {
@@ -986,9 +1034,12 @@ var text = "<주차차량 취합 문자>\n번호: 010-8630-5094\n\n";
 text += "(참석자 차량번호 / 총 " + validRows.length + "대)\n";
 text += validRows.length ? validRows.join("\n") : "등록된 차량 없음";
 
-// 차량없음과 미입력을 각각 별도의 줄로 분리하여 표시
-if (noCarNames.length > 0 || unenteredNames.length > 0) {
+// 차량 미이용 / 기존 차량없음 / 미입력을 각각 별도 표시
+if (notUsingCarNames.length > 0 || noCarNames.length > 0 || unenteredNames.length > 0) {
   text += "\n";
+  if (notUsingCarNames.length > 0) {
+    text += "\n*차량 미이용 (" + notUsingCarNames.length + "명): " + notUsingCarNames.join(", ");
+  }
   if (noCarNames.length > 0) {
     text += "\n* 차량없음 (" + noCarNames.length + "명) : " + noCarNames.join(", ");
   }
@@ -1015,17 +1066,52 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 
   });
 
-  $("copy").addEventListener("click", function () {
+$("copy").addEventListener("click", function () {
     var r = state.result; if (!r) return;
-    var text = r.teams.map(function (t, i) {
 
-  /* 오늘의 팀 결과 복사 시 */
-// 기존코드  return (i + 1) + "팀 (" + t.length + "명): " + t.map(function (m) { return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : ""); }).join(" "); //
-// 기존 결과물 (1팀 (5명): 이수성 박성우 장현준 고준현 위용진) //
-      return (i + 1) + ": " + t.map(function (m) { return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : ""); }).join(" ");
-// 결과물 1: 이수성 박성우 장현준 고준현 위용진 //
+    // 1. 각 팀의 표시 텍스트 배열 생성
+    var teamCols = r.teams.map(function (t) {
+      return t.map(function (m) {
+        return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : "");
+      });
+    });
 
-    }).join("\n");
+    // 2. 가장 인원이 많은 팀의 인원수 확인
+    var maxLen = Math.max.apply(null, teamCols.map(function (col) { return col.length; }));
+
+    // 카톡 가변폭 폰트 보정 함수 (한글 1글자 = 전각공백 \u3000 1개 너비로 계산)
+    var padKakao = function (str, targetChars) {
+      var len = 0;
+      for (var c = 0; c < str.length; c++) {
+        // 한글, 한자 등 2바이트 문자는 1칸, 영문/숫자/괄호는 0.5칸으로 계산
+        len += (str.charCodeAt(c) > 127) ? 1 : 0.5;
+      }
+      var diff = Math.max(1, targetChars - len);
+      var fullSpaces = Math.floor(diff);
+      var halfSpace = (diff % 1 >= 0.5) ? " " : "";
+      return str + Array(fullSpaces + 1).join("\u3000") + halfSpace;
+    };
+
+    // 열 너비 설정 (등급 미표시: 6칸, 등급 표시 시 글자가 길어지므로 8칸)
+    var colWidth = state.showGrade ? 8 : 6;
+
+    // 3. 상단 헤더 줄 생성 ("1팀　　　　2팀")
+    var header = r.teams.map(function (_, i) {
+      return padKakao((i + 1) + "팀", colWidth);
+    }).join("").replace(/[\s\u3000]+$/, "");
+
+    // 4. 각 줄(행)마다 1팀, 2팀 멤버를 나란히 배치
+    var rows = [];
+    for (var row = 0; row < maxLen; row++) {
+      var line = teamCols.map(function (col) {
+        return padKakao(col[row] || "", colWidth);
+      }).join("").replace(/[\s\u3000]+$/, "");
+      rows.push(line);
+    }
+
+    //  var text = header + "\n──────────\n" + rows.join("\n"); //
+     var text = header + "\n" + rows.join("\n");
+
     var done = function (ok) {
       var c = $("copied"); c.textContent = ok ? "복사했습니다" : "복사하지 못했습니다. 직접 선택해 복사해 주세요.";
       c.hidden = false; setTimeout(function () { c.hidden = true; }, 2200);
@@ -1033,6 +1119,8 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
     try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); }
     catch (e) { done(false); }
   });
+
+
 
   renderGate();
   initSync();
