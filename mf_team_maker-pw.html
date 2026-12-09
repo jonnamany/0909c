@@ -99,10 +99,7 @@ h1 { font: 700 30px/1.1 var(--font-display); letter-spacing: .01em; margin: 0; t
 .icon-btn:hover { background: var(--surface); border-color: var(--line); color: var(--fg); }
 .icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
 
-.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 8px; }
-.chip-item { display: grid; gap: 5px; min-width: 0; }
-.no-car-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; padding: 0 4px; }
-.no-car-label input { accent-color: var(--accent); margin: 0; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 8px; cursor: pointer; text-align: left;
   display: flex; align-items: center; gap: 7px; min-height: 40px; min-width: 0; font-weight: 500; }
 .chip .nm { min-width: 0; overflow-wrap: anywhere; }
@@ -116,6 +113,25 @@ h1 { font: 700 30px/1.1 var(--font-display); letter-spacing: .01em; margin: 0; t
 .erow input, .erow select, .addrow input, .addrow select, .bulk textarea {
   background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; }
 .erow select, .addrow select { max-width: 110px; }
+
+/* 모바일 화면(600px 이하)에서 이름 칸을 윗줄 전체로 확장 */
+@media (max-width: 600px) {
+  .erow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .erow:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .erow input[aria-label="회원 이름"] {
+    grid-column: 1 / -1; /* 윗줄 전체 차지 */
+    font-size: 16px;     /* 모바일 자동 줌 방지 및 가독성 확보 */
+    font-weight: 600;
+  }
+}
+
 
 .editbox { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
 .addrow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -333,7 +349,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   var edit = false, lastDel = null, pendingRender = false, wait = null;
   var mode = "loading";            /* loading | local | shared | setup */
   var db = null, connected = false, chipEls = {};
-  var last = { struct: "", attend: "", noCar: "", result: "" };
+  var last = { struct: "", attend: "", result: "" };
   var localLegacy = null;
 
   function defaultGrades() {
@@ -355,7 +371,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
         if (k % 3 !== 0) attend[id] = 1;
       });
     });
-    return { teams: 4, showGrade: true, example: true, grades: grades, members: members, attend: attend, carNumbers: {}, noCar: {}, result: null };
+    return { teams: 4, showGrade: true, example: true, grades: grades, members: members, attend: attend, carNumbers: {}, result: null };
   }
   var state = example();
 
@@ -363,15 +379,12 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   function sanitize(d) {
     if (!d || typeof d !== "object") return example();
     var out = { teams: Math.min(12, Math.max(2, parseInt(d.teams, 10) || 4)), showGrade: d.showGrade !== false,
-      example: !!d.example, grades: [], members: [], attend: {}, carNumbers: {}, noCar: {}, result: null };
+      example: !!d.example, grades: [], members: [], attend: {}, carNumbers: {}, result: null };
     if (d.carNumbers && typeof d.carNumbers === "object" && !Array.isArray(d.carNumbers)) {
       Object.keys(d.carNumbers).forEach(function (k) {
-        var n = String(d.carNumbers[k] || "").replace(/\D/g, "").slice(0, 4);
+        var n = String(d.carNumbers[k] || "").replace(/\\D/g, "").slice(0, 4);
         if (n) out.carNumbers[k] = n;
       });
-    }
-    if (d.noCar && typeof d.noCar === "object" && !Array.isArray(d.noCar)) {
-      Object.keys(d.noCar).forEach(function (id) { if (d.noCar[id]) out.noCar[id] = 1; });
     }
     if (Array.isArray(d.grades) && Array.isArray(d.members)) {
       out.grades = d.grades.slice(0, 12).map(function (g) { return { id: String(g.id), label: String(g.label || "") }; });
@@ -396,11 +409,11 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   }
 
   function carKey(name) {
-    return encodeURIComponent(String(name || "").trim()).replace(/\./g, "%2E");
+    return encodeURIComponent(String(name || "").trim()).replace(/\\./g, "%2E");
   }
   function setCarNumber(name, number) {
     var key = carKey(name);
-    var value = String(number || "").replace(/\D/g, "").slice(0, 4);
+    var value = String(number || "").replace(/\\D/g, "").slice(0, 4);
     if (value) state.carNumbers[key] = value;
     else delete state.carNumbers[key];
     if (mode === "shared") {
@@ -471,7 +484,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
       e1.addEventListener("click", function () { seed(example()); });
       var e2 = el("button", "btn", "빈 명단으로 시작"); e2.type = "button";
       e2.addEventListener("click", function () {
-        seed({ teams: 4, showGrade: true, grades: defaultGrades(), members: [], attend: {}, carNumbers: state.carNumbers || {}, noCar: state.noCar || {} });
+        seed({ teams: 4, showGrade: true, grades: defaultGrades(), members: [], attend: {}, carNumbers: state.carNumbers || {} });
       });
       b.appendChild(e1); b.appendChild(e2);
     }
@@ -492,13 +505,6 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   function pAttend(ids, on) {
     if (mode !== "shared") { saveLocal(); return; }
     var u = {}; ids.forEach(function (id) { u["attend/" + id] = on ? 1 : null; });
-    wr(root().update(u));
-  }
-  function pNoCar(id, on) {
-    state.noCar = state.noCar || {};
-    if (on) state.noCar[id] = 1; else delete state.noCar[id];
-    if (mode !== "shared") { saveLocal(); return; }
-    var u = {}; u["noCar/" + id] = on ? 1 : null;
     wr(root().update(u));
   }
   function pSettings() {
@@ -532,13 +538,11 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   }
   function seed(st) {
     var tree = { settings: { teams: st.teams, showGrade: st.showGrade }, grades: {}, members: {}, attend: {},
-      carNumbers: Object.assign({}, state.carNumbers || {}, st.carNumbers || {}),
-      noCar: Object.assign({}, state.noCar || {}, st.noCar || {}) };
+      carNumbers: Object.assign({}, state.carNumbers || {}, st.carNumbers || {}) };
     st.grades.forEach(function (g, i) { tree.grades[g.id] = { label: g.label, o: i }; });
     st.members.forEach(function (m, i) {
       tree.members[m.id] = { name: m.name, g: m.g, o: i };
       if (st.attend[m.id]) tree.attend[m.id] = 1;
-      if (tree.noCar[m.id]) tree.noCar[m.id] = 1;
     });
     $("gateBtns").textContent = ""; $("gateText").textContent = "명단을 만드는 중입니다.";
     wr(root().set(tree));
@@ -555,7 +559,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     var ids = {}; grades.forEach(function (g) { ids[g.id] = 1; });
     var carNumbers = {};
     Object.keys(v.carNumbers || {}).forEach(function (k) {
-      var n = String(v.carNumbers[k] || "").replace(/\D/g, "").slice(0, 4);
+      var n = String(v.carNumbers[k] || "").replace(/\\D/g, "").slice(0, 4);
       if (n) carNumbers[k] = n;
     });
     var mobj = v.members || {};
@@ -565,13 +569,12 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     }).filter(function (m) { return m.name; }).sort(function (a, b) { return a.o - b.o; });
     var have = {}; members.forEach(function (m) { have[m.id] = 1; });
     var attend = {}; Object.keys(v.attend || {}).forEach(function (id) { if (v.attend[id] && have[id]) attend[id] = 1; });
-    var noCar = {}; Object.keys(v.noCar || {}).forEach(function (id) { if (v.noCar[id] && have[id]) noCar[id] = 1; });
     var result = null;
     if (v.result && v.result.json) {
       try { var tm = JSON.parse(v.result.json); if (Array.isArray(tm)) result = { teams: tm, at: v.result.at }; } catch (e) {}
     }
     return { teams: Math.min(12, Math.max(2, parseInt(s.teams, 10) || 4)), showGrade: s.showGrade !== false,
-      example: false, grades: grades, members: members, attend: attend, carNumbers: carNumbers, noCar: noCar, result: result };
+      example: false, grades: grades, members: members, attend: attend, carNumbers: carNumbers, result: result };
   }
 
   function rosterBusy() {
@@ -583,7 +586,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     clearTimeout(wait);
     var v = snap.val();
     if (!v || (!v.grades && !v.members)) {
-      last = { struct: "", attend: "", noCar: "", result: "" };
+      last = { struct: "", attend: "", result: "" };
       if (mode !== "setup") setMode("setup"); else renderGate();
       return;
     }
@@ -591,16 +594,14 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
     var key = {
       struct: JSON.stringify([next.grades, next.members, next.teams, next.showGrade, next.carNumbers]),
       attend: JSON.stringify(next.attend),
-      noCar: JSON.stringify(next.noCar),
       result: JSON.stringify(next.result)
     };
     var first = mode !== "shared";
     state = next;
     if (first) { last = key; setMode("shared"); renderAll(); return; }
-    var sc = key.struct !== last.struct, ac = key.attend !== last.attend,
-      nc = key.noCar !== last.noCar, rc = key.result !== last.result;
+    var sc = key.struct !== last.struct, ac = key.attend !== last.attend, rc = key.result !== last.result;
     last = key;
-    if (sc || nc) { if (rosterBusy()) { pendingRender = true; updateCounts(); } else renderAll(); return; }
+    if (sc) { if (rosterBusy()) { pendingRender = true; updateCounts(); } else renderAll(); return; }
     if (ac) { syncChips(); updateCounts(); }
     if (rc) renderResult();
   }
@@ -672,7 +673,10 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
       var grp = el("div", "group");
       var head = el("div", "group-head");
       head.appendChild(el("span", "letter", letter(gi)));
-      var list = state.members.filter(function (m) { return m.g === g.id; });
+      var list = state.members.filter(function (m) {
+        return m.g === g.id && (!edit || state.attend[m.id]);
+      });
+
 
       if (edit) {
         var lab = document.createElement("input");
@@ -713,8 +717,9 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
       grp.appendChild(head);
 
       if (!list.length) {
-        grp.appendChild(el("p", "note", "이 등급에 회원이 없습니다."));
+        grp.appendChild(el("p", "note", edit ? "이 등급에 참석 체크된 회원이 없습니다." : "이 등급에 회원이 없습니다."));
       } else if (edit) {
+
         var rows = el("div", "roster");
         list.forEach(function (m) {
           var r = el("div", "erow");
@@ -736,7 +741,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
           ci.value = state.carNumbers[carKey(m.name)] || "";
           ci.setAttribute("aria-label", m.name + " 차량번호 뒤 4자리");
           ci.addEventListener("input", function () {
-            ci.value = ci.value.replace(/\D/g, "").slice(0, 4);
+            ci.value = ci.value.replace(/\\D/g, "").slice(0, 4);
           });
           ci.addEventListener("change", function () {
             setCarNumber(m.name, ci.value);
@@ -766,7 +771,6 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
       } else {
         var chips = el("div", "chips");
         list.forEach(function (m) {
-          var item = el("div", "chip-item");
           var c = el("button", "chip"); c.type = "button";
           var bx = el("span", "box", "✓"); var nm = el("span", "nm", m.name);
           c.appendChild(bx); c.appendChild(nm);
@@ -776,15 +780,7 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
             if (on) state.attend[m.id] = 1; else delete state.attend[m.id];
             paintChip(m.id); updateCounts(); pAttend([m.id], on);
           });
-          var carLabel = el("label", "no-car-label");
-          var carCheck = document.createElement("input"); carCheck.type = "checkbox";
-          carCheck.checked = !!(state.noCar && state.noCar[m.id]);
-          carCheck.setAttribute("aria-label", m.name + " 오늘 차량 미이용");
-          carCheck.addEventListener("change", function () { pNoCar(m.id, carCheck.checked); });
-          carLabel.appendChild(carCheck);
-          carLabel.appendChild(document.createTextNode("차량 미이용"));
-          item.appendChild(c); item.appendChild(carLabel);
-          chips.appendChild(item);
+          chips.appendChild(c);
         });
         grp.appendChild(chips);
       }
@@ -962,51 +958,73 @@ html.pw-locked body > *:not(#pw-gate) { display: none !important; }
   });
 
   $("copyCars").addEventListener("click", function () {
-    var people = attending();
-    if (!people.length) { rosterMsg("참석자를 먼저 체크하세요."); return; }
 
-    var cars = [], noCar = [], missing = [];
-    people.forEach(function (m) {
-      if (state.noCar && state.noCar[m.id]) {
-        noCar.push(m.name);
-        return;
-      }
-      var number = String((state.carNumbers || {})[carKey(m.name)] || "").replace(/\D/g, "").slice(0, 4);
-      if (number) cars.push({ name: m.name, number: number });
-      else missing.push(m.name);
-    });
+var list = attending();
 
-    var lines = [
-      "<주차차량 취합 문자>",
-      "번호: 010-8630-5094",
-      "",
-      "(참석자 차량번호 / 총 " + cars.length + "대)"
-    ];
-    cars.forEach(function (car, index) {
-      lines.push((index + 1) + ". " + car.name + " - " + car.number);
-    });
-    if (noCar.length) {
-      lines.push("");
-      lines.push("* 차량없음 (" + noCar.length + "명) : " + noCar.join(", "));
-    }
-    if (missing.length) {
-      lines.push("* 미입력 (" + missing.length + "명) : " + missing.join(", "));
-    }
-    lines.push("---------------------");
+if (!list.length) { 
+  rosterMsg("참석자를 먼저 체크하세요."); 
+  return; 
+} 
 
-    var text = lines.join("\n");
-    function done(ok) {
-      rosterMsg(ok ? "주차차량 취합 문자를 복사했습니다." : "복사하지 못했습니다. 브라우저 권한을 확인해 주세요.");
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-    } else done(false);
+var validRows = [];
+var noCarNames = [];
+var unenteredNames = [];
+
+list.forEach(function (m) {
+  var carNum = (state.carNumbers[carKey(m.name)] || "").trim();
+  
+  if (carNum.replace(/\s+/g, "") === "차량없음") {
+    noCarNames.push(m.name);
+  } else if (!carNum || carNum === "미입력") {
+    unenteredNames.push(m.name);
+  } else {
+    validRows.push((validRows.length + 1) + ". " + m.name + " - " + carNum);
+  }
+});
+
+var text = "<주차차량 취합 문자>\n번호: 010-8630-5094\n\n";
+text += "(참석자 차량번호 / 총 " + validRows.length + "대)\n";
+text += validRows.length ? validRows.join("\n") : "등록된 차량 없음";
+
+// 차량없음과 미입력을 각각 별도의 줄로 분리하여 표시
+if (noCarNames.length > 0 || unenteredNames.length > 0) {
+  text += "\n";
+  if (noCarNames.length > 0) {
+    text += "\n* 차량없음 (" + noCarNames.length + "명) : " + noCarNames.join(", ");
+  }
+  if (unenteredNames.length > 0) {
+    text += "\n* 미입력 (" + unenteredNames.length + "명) : " + unenteredNames.join(", ");
+  }
+}
+
+function done(ok) { 
+  rosterMsg(ok ? "참석자 차량번호 목록을 복사했습니다." : "복사하지 못했습니다. 브라우저 권한을 확인해 주세요."); 
+} 
+
+if (navigator.clipboard && navigator.clipboard.writeText) { 
+  navigator.clipboard.writeText(text).then(function () { 
+    done(true); 
+  }, function () { 
+    done(false); 
+  }); 
+} else {
+  done(false); 
+}
+
+
+
   });
 
   $("copy").addEventListener("click", function () {
     var r = state.result; if (!r) return;
     var text = r.teams.map(function (t, i) {
-      return (i + 1) + "팀 (" + t.length + "명): " + t.map(function (m) { return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : ""); }).join(", ");
+
+  /* 오늘의 팀 결과 복사 시 */
+// 기존코드  return (i + 1) + "팀 (" + t.length + "명): " + t.map(function (m) { return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : ""); }).join(" "); //
+// 기존 결과물 (1팀 (5명): 이수성 박성우 장현준 고준현 위용진) //
+      return (i + 1) + ": " + t.map(function (m) { return m.n + (state.showGrade && m.g ? "(" + m.g + ")" : ""); }).join(" ");
+// 결과물 1: 이수성 박성우 장현준 고준현 위용진 //
+
     }).join("\n");
     var done = function (ok) {
       var c = $("copied"); c.textContent = ok ? "복사했습니다" : "복사하지 못했습니다. 직접 선택해 복사해 주세요.";
