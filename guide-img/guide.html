@@ -8,42 +8,52 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 20px 14px 44px;
       background: #f4f6fa;
       color: #1c2430;
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
       line-height: 1.55;
     }
     .wrap { max-width: 920px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; color: #1f3864; font-size: 22px; }
-    .lead { margin: 0 0 20px; color: #475569; font-size: 14px; }
+    h1 { margin: 0 0 6px; color: #1f3864; font-size: 21px; }
+    .lead { margin: 0 0 18px; color: #475569; font-size: 13px; }
     section {
       background: #fff;
       border: 1px solid #d4dae4;
       border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
     }
-    h2 { margin: 0 0 10px; font-size: 16px; color: #1f3864; }
-    figure {
-      margin: 0 0 12px;
+    h2 { margin: 0 0 10px; font-size: 15px; color: #1f3864; }
+    .shot {
+      position: relative;
+      margin: 0 0 10px;
       border: 1px solid #d4dae4;
       border-radius: 8px;
       overflow: hidden;
       background: #fff;
     }
-    figure img { display: block; width: 100%; height: auto; }
-    figcaption {
-      padding: 6px 10px;
+    .shot img { display: block; width: 100%; height: auto; }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
       font-size: 12px;
-      color: #475569;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      font-weight: 700;
+      line-height: 22px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      user-select: none;
     }
-    ol { margin: 0; padding-left: 20px; font-size: 14px; }
+    ol { margin: 0; padding-left: 20px; font-size: 13px; }
     li { margin-bottom: 4px; }
-    .badge-t1 { color: #c55a11; font-weight: 700; }
-    .badge-t2 { color: #2e75b6; font-weight: 700; }
+    .t1 { color: #c55a11; font-weight: 700; }
+    .t2 { color: #2e75b6; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -52,64 +62,93 @@
     <p class="lead">구글 시트 공유 저장·불러오기와 카카오톡 이미지 복사 기준 안내서입니다.</p>
 
     <section>
-      <h2>1. 참석자 명단 입력 및 공유 저장</h2>
-      <figure>
-        <img src="guide-img/01-roster.png" alt="투표순 참석자 명단 및 상단 버튼" />
-        <figcaption>1번 탭 상단 버튼과 투표순 참석자 명단</figcaption>
+      <h2>1. 참석자 명단 입력 및 공유 저장 (1. 명단 및 팀 편성)</h2>
+      <figure class="shot">
+        <img data-file="01-roster.png" alt="투표순 참석자 명단" />
+        <span class="pin" style="top: 12%; left: 10%;">1</span>
+        <span class="pin" style="top: 12%; left: 56%;">2</span>
+        <span class="pin" style="top: 17%; left: 13%;">3</span>
+        <span class="pin" style="top: 17%; left: 34%;">4</span>
       </figure>
       <ol>
-        <li>다른 기기에서 이어서 작업할 때는 먼저 <strong>작업 불러오기(공유)</strong>를 누릅니다.</li>
-        <li>엑셀에서 복사한 <code>이름~메모</code> 범위는 첫 칸에 <code>Ctrl + V</code>로 붙여넣고, <code>Enter</code>로 같은 열 아래 칸에 이동합니다.</li>
-        <li>작업이 끝나면 <strong>작업 저장(공유)</strong>을 눌러 구글 시트(<code>작업상태</code> 탭)에 저장합니다.</li>
+        <li><strong>+ 인원 추가</strong>로 줄을 늘리거나 엑셀 <code>이름~메모</code> 범위를 첫 칸에 <code>Ctrl + V</code>로 붙여넣습니다.</li>
+        <li><strong>밴드 투표 붙여넣기</strong>로 참석 명단을 한 번에 채웁니다.</li>
+        <li>편성 후 <strong>작업 저장(공유)</strong>으로 구글 시트에 저장합니다.</li>
+        <li>다른 기기에서 이어서 작업할 때 <strong>작업 불러오기(공유)</strong>를 먼저 누릅니다.</li>
       </ol>
     </section>
 
     <section>
-      <h2>2. 팀 편성 및 투표순 자동 출력</h2>
-      <figure>
-        <img src="guide-img/02-team-split.png" alt="세로 수기 팀 편성과 팀별 투표순 자동 출력" />
-        <figcaption><span class="badge-t1">1팀(주황)</span> · <span class="badge-t2">2팀(파랑)</span> 편성 및 자동 정렬 화면</figcaption>
+      <h2>2. 팀 편성 및 투표순 자동 출력 (1. 명단 및 팀 편성)</h2>
+      <figure class="shot">
+        <img data-file="02-team-split.png" alt="세로 수기 팀 편성과 팀별 투표순 자동 출력" />
+        <span class="pin" style="top: 22%; left: 26%;">1</span>
+        <span class="pin" style="top: 22%; left: 74%;">2</span>
+        <span class="pin" style="top: 82%; left: 66%;">3</span>
       </figure>
       <ol>
-        <li><code>세로 수기 팀 편성</code> 칸에 이름을 입력하거나 엑셀 1~2개 열을 붙여넣으면 옆 표에 투표순으로 자동 정렬됩니다.</li>
-        <li>자동 추천 명단을 쓰려면 <strong>수기칸 적용</strong>, 되돌리려면 <strong>적용 취소</strong>를 누릅니다.</li>
+        <li><span class="t1">1팀(주황)</span> · <span class="t2">2팀(파랑)</span> 수기 칸에 이름을 입력하거나 엑셀 1·2열을 붙여넣습니다.</li>
+        <li>오른쪽 <strong>팀별 투표순 자동 출력</strong> 표에 투표순 그대로 자동 정렬됩니다.</li>
+        <li>표 하단에서 팀별 인원수와 실력합을 바로 비교합니다.</li>
       </ol>
     </section>
 
     <section>
-      <h2>3. 쿼터 로테이션 자동 배정</h2>
-      <figure>
-        <img src="guide-img/03-rotation.png" alt="쿼터 로테이션 우선순위와 골키퍼 입력" />
-        <figcaption>2번 탭 우선순위 규칙 선택 및 골키퍼·필드 로테이션</figcaption>
+      <h2>3. 쿼터 로테이션 자동 배정 (2. 쿼터 로테이션)</h2>
+      <figure class="shot">
+        <img data-file="03-rotation.png" alt="쿼터 로테이션 화면" />
+        <span class="pin" style="top: 14%; left: 26%;">1</span>
+        <span class="pin" style="top: 32%; left: 62%;">2</span>
+        <span class="pin" style="top: 72%; left: 62%;">3</span>
       </figure>
       <ol>
-        <li>상단에서 우선순위 규칙을 고른 뒤 노란색 <strong>골키퍼</strong> 칸만 선택하거나 직접 입력합니다.</li>
-        <li><code>5쿼터</code> 골키퍼를 비워 두면 4쿼터 기준으로만 집계되고, 입력하면 <code>5Q</code> 열이 자동으로 열립니다.</li>
+        <li><strong>로테이션 우선순위 규칙</strong>에서 원하는 기준을 선택합니다.</li>
+        <li>노란색 <strong>골키퍼</strong> 칸만 선택하거나 직접 입력하면 필드 10명과 휴식이 자동 배정됩니다.</li>
+        <li><strong>출전 인원</strong> 줄이 빨간색이면 해당 쿼터 골키퍼 칸 이름을 확인해 <code>11</code>명으로 맞춥니다.</li>
       </ol>
     </section>
 
     <section>
-      <h2>4. 용병·예비 명단 관리</h2>
-      <figure>
-        <img src="guide-img/04-reserve.png" alt="용병 및 예비 명단" />
-        <figcaption>3번 탭 예비회원·용병 관리 및 참석 추가 버튼</figcaption>
+      <h2>4. 회원 및 용병 명단 관리 (3. 회원 및 용병 명단)</h2>
+      <figure class="shot">
+        <img data-file="04-reserve.png" alt="회원 및 용병 명단" />
+        <span class="pin" style="top: 11%; left: 53%;">1</span>
+        <span class="pin" style="top: 11%; left: 78%;">2</span>
+        <span class="pin" style="top: 11%; left: 90%;">3</span>
+        <span class="pin" style="top: 21%; left: 87%;">4</span>
       </figure>
       <ol>
-        <li>당일 합류하는 인원 줄에서 <strong>참석 추가</strong>를 누르면 1번 탭 참석자 명단으로 바로 이동합니다.</li>
+        <li><strong>+ 회원/용병 추가</strong> 또는 엑셀 붙여넣기(<code>구분~메모</code>)로 명단을 관리합니다.</li>
+        <li>수정 전 <strong>시트 불러오기</strong>로 최신 목록을 가져옵니다.</li>
+        <li>수정 후 <strong>시트 저장</strong>으로 반영합니다.</li>
+        <li>당일 합류 인원은 <strong>참석 추가</strong>를 눌러 1번 탭으로 바로 옮깁니다.</li>
       </ol>
     </section>
 
     <section>
-      <h2>5. 카카오톡 이미지 공유 및 모바일 접속 팁</h2>
-      <figure>
-        <img src="guide-img/05-kakao-output.png" alt="카카오톡 팀편성 및 팀별 게임수 복사 이미지" />
-        <figcaption>복사된 팀 편성 이미지와 1팀·2팀 게임수 이미지 예시</figcaption>
+      <h2>5. 카카오톡 이미지 복사 결과</h2>
+      <figure class="shot">
+        <img data-file="05-kakao-output.png" alt="카카오톡 팀 편성 및 게임수 이미지" />
+        <span class="pin" style="top: 10%; left: 14%;">1</span>
+        <span class="pin" style="top: 22%; left: 49%;">2</span>
+        <span class="pin" style="top: 22%; left: 82%;">3</span>
       </figure>
       <ol>
-        <li><strong>팀편성</strong>·<strong>1팀 게임수</strong>·<strong>2팀 게임수</strong> 이미지 복사 버튼을 누른 뒤 카톡방에 <code>Ctrl + V</code>로 붙여넣습니다.</li>
-        <li>스마트폰 삼성 인터넷에서 <code>현재 파일을 열 수 없습니다</code>가 뜨면 비밀 모드로 열거나 주소 중간에 <code>/u/0/</code>을 넣어 접속합니다.</li>
+        <li>팀 편성 이미지는 상단 3줄(날짜·장소·시간) 아래에 굵은 가운데 정렬 표로 복사됩니다.</li>
+        <li><span class="t1">1팀 게임수(투표순)</span>는 주황 헤더로 필드·키퍼 횟수를 분리해 표시합니다.</li>
+        <li><span class="t2">2팀 게임수(투표순)</span>는 파랑 헤더로 필드·키퍼 횟수를 분리해 표시합니다.</li>
       </ol>
     </section>
   </div>
+
+  <script>
+    const GH_USER = "jonnamany";
+    const GH_REPO = "0909c";
+    const BASE_URL = `https://${GH_USER}.github.io/${GH_REPO}/guide-img/`;
+
+    document.querySelectorAll("img[data-file]").forEach((img) => {
+      img.src = BASE_URL + img.dataset.file;
+    });
+  </script>
 </body>
 </html>
