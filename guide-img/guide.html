@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>축구팀 팀 편성기 사용 가이드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: #f4f6fa;
+      color: #1c2430;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; color: #1f3864; font-size: 22px; }
+    .lead { margin: 0 0 20px; color: #475569; font-size: 14px; }
+    section {
+      background: #fff;
+      border: 1px solid #d4dae4;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #1f3864; }
+    figure {
+      margin: 0 0 12px;
+      border: 1px solid #d4dae4;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption {
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #475569;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    ol { margin: 0; padding-left: 20px; font-size: 14px; }
+    li { margin-bottom: 4px; }
+    .badge-t1 { color: #c55a11; font-weight: 700; }
+    .badge-t2 { color: #2e75b6; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>축구팀 팀 편성 및 쿼터 로테이션 사용 가이드</h1>
+    <p class="lead">구글 시트 공유 저장·불러오기와 카카오톡 이미지 복사 기준 안내서입니다.</p>
+
+    <section>
+      <h2>1. 참석자 명단 입력 및 공유 저장</h2>
+      <figure>
+        <img src="guide-img/01-roster.png" alt="투표순 참석자 명단 및 상단 버튼" />
+        <figcaption>1번 탭 상단 버튼과 투표순 참석자 명단</figcaption>
+      </figure>
+      <ol>
+        <li>다른 기기에서 이어서 작업할 때는 먼저 <strong>작업 불러오기(공유)</strong>를 누릅니다.</li>
+        <li>엑셀에서 복사한 <code>이름~메모</code> 범위는 첫 칸에 <code>Ctrl + V</code>로 붙여넣고, <code>Enter</code>로 같은 열 아래 칸에 이동합니다.</li>
+        <li>작업이 끝나면 <strong>작업 저장(공유)</strong>을 눌러 구글 시트(<code>작업상태</code> 탭)에 저장합니다.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>2. 팀 편성 및 투표순 자동 출력</h2>
+      <figure>
+        <img src="guide-img/02-team-split.png" alt="세로 수기 팀 편성과 팀별 투표순 자동 출력" />
+        <figcaption><span class="badge-t1">1팀(주황)</span> · <span class="badge-t2">2팀(파랑)</span> 편성 및 자동 정렬 화면</figcaption>
+      </figure>
+      <ol>
+        <li><code>세로 수기 팀 편성</code> 칸에 이름을 입력하거나 엑셀 1~2개 열을 붙여넣으면 옆 표에 투표순으로 자동 정렬됩니다.</li>
+        <li>자동 추천 명단을 쓰려면 <strong>수기칸 적용</strong>, 되돌리려면 <strong>적용 취소</strong>를 누릅니다.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>3. 쿼터 로테이션 자동 배정</h2>
+      <figure>
+        <img src="guide-img/03-rotation.png" alt="쿼터 로테이션 우선순위와 골키퍼 입력" />
+        <figcaption>2번 탭 우선순위 규칙 선택 및 골키퍼·필드 로테이션</figcaption>
+      </figure>
+      <ol>
+        <li>상단에서 우선순위 규칙을 고른 뒤 노란색 <strong>골키퍼</strong> 칸만 선택하거나 직접 입력합니다.</li>
+        <li><code>5쿼터</code> 골키퍼를 비워 두면 4쿼터 기준으로만 집계되고, 입력하면 <code>5Q</code> 열이 자동으로 열립니다.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>4. 용병·예비 명단 관리</h2>
+      <figure>
+        <img src="guide-img/04-reserve.png" alt="용병 및 예비 명단" />
+        <figcaption>3번 탭 예비회원·용병 관리 및 참석 추가 버튼</figcaption>
+      </figure>
+      <ol>
+        <li>당일 합류하는 인원 줄에서 <strong>참석 추가</strong>를 누르면 1번 탭 참석자 명단으로 바로 이동합니다.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>5. 카카오톡 이미지 공유 및 모바일 접속 팁</h2>
+      <figure>
+        <img src="guide-img/05-kakao-output.png" alt="카카오톡 팀편성 및 팀별 게임수 복사 이미지" />
+        <figcaption>복사된 팀 편성 이미지와 1팀·2팀 게임수 이미지 예시</figcaption>
+      </figure>
+      <ol>
+        <li><strong>팀편성</strong>·<strong>1팀 게임수</strong>·<strong>2팀 게임수</strong> 이미지 복사 버튼을 누른 뒤 카톡방에 <code>Ctrl + V</code>로 붙여넣습니다.</li>
+        <li>스마트폰 삼성 인터넷에서 <code>현재 파일을 열 수 없습니다</code>가 뜨면 비밀 모드로 열거나 주소 중간에 <code>/u/0/</code>을 넣어 접속합니다.</li>
+      </ol>
+    </section>
+  </div>
+</body>
+</html>
