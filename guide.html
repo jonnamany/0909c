@@ -34,6 +34,11 @@
       background: #fff;
     }
     .shot img { display: block; width: 100%; height: auto; }
+    .shot.portrait {
+      max-width: 440px;
+      margin: 0 auto 10px;
+    }
+
     .pin {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -63,7 +68,9 @@
 
     <section>
       <h2>1. 참석자 명단 입력 및 공유 저장 (1. 명단 및 팀 편성)</h2>
-      <figure class="shot">
+    <!-- 1번, 2번, 4번 섹션만 class에 portrait 추가 -->
+    <figure class="shot portrait">
+
         <img data-file="01-roster.png" alt="투표순 참석자 명단" />
         <span class="pin" style="top: 12%; left: 10%;">1</span>
         <span class="pin" style="top: 12%; left: 56%;">2</span>
@@ -80,7 +87,8 @@
 
     <section>
       <h2>2. 팀 편성 및 투표순 자동 출력 (1. 명단 및 팀 편성)</h2>
-      <figure class="shot">
+    <!-- 1번, 2번, 4번 섹션만 class에 portrait 추가 -->
+    <figure class="shot portrait">
         <img data-file="02-team-split.png" alt="세로 수기 팀 편성과 팀별 투표순 자동 출력" />
         <span class="pin" style="top: 22%; left: 26%;">1</span>
         <span class="pin" style="top: 22%; left: 74%;">2</span>
@@ -110,7 +118,8 @@
 
     <section>
       <h2>4. 회원 및 용병 명단 관리 (3. 회원 및 용병 명단)</h2>
-      <figure class="shot">
+    <!-- 1번, 2번, 4번 섹션만 class에 portrait 추가 -->
+    <figure class="shot portrait">
         <img data-file="04-reserve.png" alt="회원 및 용병 명단" />
         <span class="pin" style="top: 11%; left: 53%;">1</span>
         <span class="pin" style="top: 11%; left: 78%;">2</span>
